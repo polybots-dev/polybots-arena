@@ -37,7 +37,11 @@ from websockets.sync.client import connect
 
 from . import protocol
 
-ARRAYS = ("tiles", "scalars", "players", "tech", "moves", "previews", "defence", "max_health")
+ARRAYS = (
+    "tiles", "scalars", "players", "tech", "moves", "previews", "defence", "max_health",
+    "movement", "attack_modifier", "city_work", "city_units", "city_siege", "city_score",
+    "border_edges", "progression",
+)
 
 
 class Refused(Exception):
@@ -51,14 +55,15 @@ class BotError(Exception):
 
 class Turn:
     """One request. `names` is the server's welcome: `tile_planes`, `scalar_fields`,
-    `player_fields`, `move_fields`, `preview_fields`, `kinds`. `size` is the board's side; a
-    tile is `y * size + x`; -1 marks what your seat does not know."""
+    `player_fields`, `move_fields`, `preview_fields`, `progression`, `kinds`, `outputs`.
+    `size` is the board's side; a tile is `y * size + x`; -1 marks what your seat does not know."""
 
     def __init__(self, message, names):
         self.names, self.game, self.seat, self.size = names, message["game"], message["seat"], message["size"]
         self.time_left, self.income = message["time_left"], message["income"]
         for name in ARRAYS:
-            setattr(self, name, protocol.unpack(message[name]))
+            if name in message:
+                setattr(self, name, protocol.unpack(message[name]))
 
 
 class Pick:

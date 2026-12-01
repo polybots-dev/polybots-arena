@@ -12,8 +12,12 @@ import numpy as np
 
 VERSION = 3
 MAX_BOT_MESSAGE = 4096  # bytes; a bot's messages are a few short fields
-# What the game's own screen shows beyond the view; the other seat's view is never among them.
-OUTPUTS = ("previews", "defence", "income", "max_health")
+# Every public output the game's own screen shows beyond the view; `other_view` is never among them.
+OUTPUTS = (
+    "previews", "defence", "income", "max_health",
+    "movement", "attack_modifier", "city_work", "city_units",
+    "city_siege", "city_score", "border_edges", "progression",
+)
 # the tribes a game may have, by id, named as in the game's rule data
 TRIBES = {2: "aimo", 3: "aquarion", 4: "bardur", 5: "elyrion", 6: "hoodrick", 7: "imperius", 8: "kickoo",
           9: "luxidoor", 10: "oumaji", 11: "quetzali", 12: "vengir", 13: "xinxi", 14: "yadakk", 15: "zebasi",
@@ -52,6 +56,7 @@ def welcome(engine):
         "player_fields": list(engine.PLAYER_FIELDS),
         "move_fields": list(engine.MOVE_FIELDS),
         "preview_fields": list(engine.PREVIEW_FIELDS),
+        "progression": [[name, rows, list(fields)] for name, rows, fields in engine.PROGRESSION],
         "kinds": dict(engine.KINDS),
         "outputs": list(OUTPUTS),
     }

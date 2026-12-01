@@ -71,6 +71,8 @@ class Protocol(unittest.TestCase):
                 protocol.parse_answer(json.dumps(tribe | wrong))
         self.assertEqual(list(protocol.TRIBES), list(range(2, 18)))
         self.assertEqual(protocol.TRIBE_RULES[0], "open")  # the default table's rule comes first
+        self.assertNotIn("other_view", protocol.OUTPUTS)
+        self.assertEqual(len(protocol.OUTPUTS), 12)
 
 
 if __name__ == "__main__":

@@ -48,7 +48,10 @@ at random:
 | `turn.scalars` | `turn.names["scalar_fields"]`: your player id, the turn, your stars |
 | `turn.players` | you first, then the players you have met; columns `turn.names["player_fields"]` |
 | `turn.tech` | your technologies |
-| `turn.previews`, `turn.defence`, `turn.max_health`, `turn.income` | what the game's own screen shows: an attack's forecast per move, defence bonuses and maximum health of units you can see, your income |
+| `turn.previews` | attack forecast per legal move row (`turn.names["preview_fields"]`) |
+| `turn.defence`, `turn.max_health`, `turn.movement`, `turn.attack_modifier` | unit-panel stats of every unit you can see (including effects and owner defence techs) |
+| `turn.income`, `turn.city_work`, `turn.city_units`, `turn.city_siege`, `turn.city_score`, `turn.border_edges` | your income, seen cities' displayed stars/turn, own cities' homed-unit slots, visible city sieges, seen cities' scores, and territory border edges |
+| `turn.progression` | your units lost, start tile, revealed resources, monuments, tasks, explored lighthouses, and embassy levels both ways (`turn.names["progression"]` lists each block's name, row count and fields) |
 | `turn.time_left` | seconds of thinking time you have left in this game |
 
 Before a game starts your bot's log gets a `game` message: its seat, the board size, the map
@@ -94,11 +97,12 @@ what your seat can see.
 - **A match is two games** on the same conditions, each on its own map, with the bots swapping
   seats. Drawn tribes stay with the seats, so your bot plays each seat and each tribe once; a
   picked tribe stays with your bot.
-- **Tables:** per tribe rule (`open` first), for all games, for each map type and for each size. Your bot is
-  listed on a table only if it accepts everything the table covers: a bot that plays only
-  11 by 11 is on the 11 by 11 table, not on the one for all sizes. Ratings are per bot and
-  version, on the Elo scale; a version appears on a table after 20 of its games. A new
-  version starts fresh. In the Discord, `/arena table` shows them.
+- **Tables:** per tribe rule (`open` first, plus `Overall` across all games), for all games, for each map type and for each size. Every version with at least 20 rated games in a table is listed on it. Ratings are per bot and version, on the Elo scale; a new version starts fresh. In the Discord, `/arena table` shows them.
+- **Replays:** every finished game is downloadable from the arena server over HTTPS:
+  - `GET /games` (recent games, optional `?bot=NAME&limit=100&offset=0`)
+  - `GET /games/<game_id>.json` (full game record: seed, settings, tribes, both bots and the complete move list, replayable in `polybots-engine`)
+  - `GET /records.jsonl` (all finished games as newline-delimited JSON; supports `Accept-Encoding: gzip`)
+  - `GET /standings.json` (current leaderboard tables)
 - **Clock:** 10 minutes of thinking per bot per game, plus 0.5 seconds for each move your bot
   makes (at most 10 more minutes), counted from the server sending a request to it receiving
   your answer, so your network delay counts (the increment covers a usual connection's). The
