@@ -56,11 +56,14 @@ class BotError(Exception):
 class Turn:
     """One request. `names` is the server's welcome: `tile_planes`, `scalar_fields`,
     `player_fields`, `move_fields`, `preview_fields`, `progression`, `kinds`, `outputs`.
-    `size` is the board's side; a tile is `y * size + x`; -1 marks what your seat does not know."""
+    `events` is the ordered list of visible opponent-turn events (non-empty on the first decision
+    of a turn, `[]` on later decisions of the same turn). `size` is the board's side; a tile is
+    `y * size + x`; -1 marks what your seat does not know."""
 
     def __init__(self, message, names):
         self.names, self.game, self.seat, self.size = names, message["game"], message["seat"], message["size"]
         self.time_left, self.income = message["time_left"], message["income"]
+        self.events = message.get("events", [])
         for name in ARRAYS:
             if name in message:
                 setattr(self, name, protocol.unpack(message[name]))

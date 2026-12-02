@@ -52,10 +52,24 @@ at random:
 | `turn.defence`, `turn.max_health`, `turn.movement`, `turn.attack_modifier` | unit-panel stats of every unit you can see (including effects and owner defence techs) |
 | `turn.income`, `turn.city_work`, `turn.city_units`, `turn.city_siege`, `turn.city_score`, `turn.border_edges` | your income, seen cities' displayed stars/turn, own cities' homed-unit slots, visible city sieges, seen cities' scores, and territory border edges |
 | `turn.progression` | your units lost, start tile, revealed resources, monuments, tasks, explored lighthouses, and embassy levels both ways (`turn.names["progression"]` lists each block's name, row count and fields) |
+| `turn.events` | ordered list of visible events from the opponent's turn (sent on the first move of your turn, `[]` on later moves of the same turn): `unit_moved`, `unit_appeared`, `unit_vanished`, `unit_changed`, and `tile_changed` with a monotonic `step` index (visible steps only; no mid-turn score deltas) |
 | `turn.time_left` | seconds of thinking time you have left in this game |
 
 Before a game starts your bot's log gets a `game` message: its seat, the board size, the map
 type, the tribe rule, both seats' tribes and the opponent.
+
+### Opponent-turn events (`turn.events`)
+
+On the first decision of each of your turns, `turn.events` lists every visible change that
+happened during the opponent's turn, grouped by a monotonic `step` (`0, 1, 2, ...` counting only
+opponent actions that changed something you could see; later decisions of your same turn receive
+`[]`). Every event is derived solely from your seat's own view before and after each opponent step:
+
+- `unit_moved`: `{"step", "type", "from", "to", "owner", "kind", "health", "changes"?}` (`changes` maps modified fields like `"health"` or `"kills"` to `[before, after]`)
+- `unit_appeared`: `{"step", "type", "tile", "owner", "kind", "health"}` (entered sight from fog or spawned on a visible tile)
+- `unit_vanished`: `{"step", "type", "tile", "owner", "kind", "health"}` (left sight into fog or died; `health` is its last visible health)
+- `unit_changed`: `{"step", "type", "tile", "owner", "kind", "health", "changes"}` (damaged, healed, promoted, converted, or upgraded in place; for your own units, also status-effect changes like poisoned/frozen)
+- `tile_changed`: `{"step", "type", "tile", "changes"}` (visible captures, builds, city level-ups, walls, roads, harvests, terrain/effect changes; `changes` maps plane names to `[before, after]`)
 
 ## Picking your tribe
 
