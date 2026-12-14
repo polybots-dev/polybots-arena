@@ -12,6 +12,8 @@ import numpy as np
 
 VERSION = 3
 MAX_BOT_MESSAGE = 4096  # bytes; a bot's messages are a few short fields
+MAX_OPPONENTS = 16  # most opponent names a bot's hello may list for unrated sparring
+BOT_NAME = re.compile(r"[A-Za-z0-9._-]{1,32}")
 # Every public output the game's own screen shows beyond the view; `other_view` is never among them.
 OUTPUTS = (
     "previews", "defence", "income", "max_health",
@@ -69,10 +71,11 @@ def _no_duplicates(pairs):
     return message
 
 
-def _parse(text, kinds):
+def _parse(text, kinds, optional=None):
     """A bot's message of one of `kinds` (its type to its exact fields, name to type); bool is
-    not an int. Any text at all gives a message or a ProtocolError, never another error. A
-    hello of another protocol version is refused for that, before its fields are read."""
+    not an int. Optional fields per kind, when present, are type-checked too. Any text at all
+    gives a message or a ProtocolError, never another error. A hello of another protocol version
+    is refused for that, before its fields are read."""
     if not isinstance(text, str) or len(text) > MAX_BOT_MESSAGE:
         raise ProtocolError("not text, or over the size limit")
     try:
@@ -85,22 +88,32 @@ def _parse(text, kinds):
     if not isinstance(kind, str) or kind not in kinds:
         raise ProtocolError(f"expected a {' or '.join(kinds)} message")
     fields = kinds[kind]
+    opt = (optional or {}).get(kind, {})
     if kind == "hello" and message.get("protocol") != VERSION:
         raise ProtocolError(f"this server speaks protocol {VERSION}; update the client")
-    if set(message) != {"type", *fields}:
-        raise ProtocolError(f"a {kind} message has exactly the fields {sorted(fields)}")
+    keys = set(message)
+    required = {"type", *fields}
+    if not required <= keys or not keys <= (required | set(opt)):
+        raise ProtocolError(f"a {kind} message has unexpected or missing fields")
     for name, kind_of in fields.items():
         if type(message[name]) is not kind_of:
+            raise ProtocolError(f"{name} is not {kind_of.__name__}")
+    for name, kind_of in opt.items():
+        if name in message and type(message[name]) is not kind_of:
             raise ProtocolError(f"{name} is not {kind_of.__name__}")
     return message
 
 
 def parse_hello(text):
-    hello = _parse(text, {"hello": {"protocol": int, "token": str, "version": str, "games": int,
-                                    "sizes": list, "maps": list, "tribe_rules": list}})
+    hello = _parse(
+        text,
+        {"hello": {"protocol": int, "token": str, "version": str, "games": int,
+                   "sizes": list, "maps": list, "tribe_rules": list}},
+        optional={"hello": {"opponents": list, "allow_challenges": bool}},
+    )
     if not re.fullmatch(r"[A-Za-z0-9_-]{16,128}", hello["token"]):
         raise ProtocolError("token is 16 to 128 letters, digits, dashes or underscores")
-    if not re.fullmatch(r"[A-Za-z0-9._-]{1,32}", hello["version"]):  # it is shown on the public table
+    if not BOT_NAME.fullmatch(hello["version"]):  # it is shown on the public table
         raise ProtocolError("version is 1 to 32 letters, digits, dots, dashes or underscores")
     if not 0 <= hello["games"] <= 4:  # 0: finish the match in play and take no new one
         raise ProtocolError("games at once is 0 to 4")
@@ -108,6 +121,12 @@ def parse_hello(text):
         chosen = hello[name]
         if not distinct_values(chosen, allowed):
             raise ProtocolError(f"{name} is a non-empty list of distinct values from {list(allowed)}")
+    if "opponents" in hello:
+        chosen = hello["opponents"]
+        if (not chosen or len(chosen) > MAX_OPPONENTS
+                or not all(type(n) is str and BOT_NAME.fullmatch(n) for n in chosen)
+                or len({n.casefold() for n in chosen}) != len(chosen)):
+            raise ProtocolError(f"opponents is 1 to {MAX_OPPONENTS} distinct valid bot names")
     return hello
 
 

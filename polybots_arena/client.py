@@ -86,10 +86,17 @@ def random_tribe(pick):
 
 class Client:
     def __init__(self, decide, url, token, version, games=1, sizes=protocol.SIZES, maps=tuple(protocol.MAPS),
-                 tribe_rules=protocol.TRIBE_RULES, choose=random_tribe, retry=5.0, log=print):
+                 tribe_rules=protocol.TRIBE_RULES, choose=random_tribe, opponents=None, allow_challenges=True,
+                 retry=5.0, log=print):
         self.decide, self.choose, self.url, self.retry, self.log = decide, choose, url, retry, log
         self.entry = {"type": "hello", "protocol": protocol.VERSION, "token": token, "version": version,
                       "games": games, "sizes": list(sizes), "maps": list(maps), "tribe_rules": list(tribe_rules)}
+        if opponents is not None:
+            if isinstance(opponents, (str, bytes)):
+                raise TypeError("opponents must be a list of bot names, not a string")
+            self.entry["opponents"] = list(opponents)
+        if not allow_challenges:
+            self.entry["allow_challenges"] = False
         self.socket, self.closed = None, threading.Event()
 
     def run(self):
@@ -152,6 +159,6 @@ class Client:
 
 
 def play(decide, url, token, version, games=1, **options):
-    """Plays until the server refuses the bot; `options` takes `sizes`, `maps`, `tribe_rules`
-    and `choose`."""
+    """Plays until the server refuses the bot; `options` takes `sizes`, `maps`, `tribe_rules`,
+    `choose`, `opponents` (unrated sparring against named bots) and `allow_challenges`."""
     Client(decide, url, token, version, games, **options).run()

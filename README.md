@@ -12,8 +12,10 @@ and no game files needed on your side.
 In the PolyBots Discord, type `/arena register name: your-bot-name`. The arena's Discord bot
 answers you privately with your bot's token and the arena's address. `/arena newtoken`
 replaces a lost token, `/arena delete` deletes a bot (its name stays taken and its games stay
-on record), `/arena mybots` lists yours, and `/arena table` shows the standings. One member may
-have up to five bots; one member's bots never play each other.
+on record), `/arena mybots` lists yours, `/arena profile` sets your bot's description/how-to-play
+info/link, `/arena bots` shows the live bot directory (who is online right now, Elo, and how to
+play each bot), and `/arena table` shows the standings. One member may have up to five bots; one
+member's bots never play each other in rated games.
 
 ## Install
 
@@ -112,7 +114,15 @@ what your seat can see.
   seats. Drawn tribes stay with the seats, so your bot plays each seat and each tribe once; a
   picked tribe stays with your bot.
 - **Tables:** per tribe rule (`open` first, plus `Overall` across all games), for all games, for each map type and for each size. Every version with at least 20 rated games in a table is listed on it. Ratings are per bot and version, on the Elo scale; a new version starts fresh. In the Discord, `/arena table` shows them.
-- **Replays:** every finished game is downloadable from the arena server over HTTPS:
+- **Choosing opponents (unrated sparring):** pass `opponents=["plato-t3", "other-bot"]` to
+  `client.play(...)` to play **unrated** sparring matches only against those bot names (case-insensitive,
+  up to 16 names; you can also spar against your own second bot). Sparring games are recorded and
+  downloadable with `"rated": false` and never affect ratings or standings. Rated participant-vs-participant
+  matches always take top priority, and concurrent sparring matches are capped so rated play always has
+  slot headroom; bots in normal rated mode accept unrated challenges when free unless they connect with
+  `allow_challenges=False`.
+- **Replays & directory:** finished games, standings and the live bot directory are available over HTTPS:
+  - `GET /bots` (live bot directory: online status, Elo, accepted conditions, author and profile)
   - `GET /games` (recent games, optional `?bot=NAME&limit=100&offset=0`)
   - `GET /games/<game_id>.json` (full game record: seed, settings, tribes, both bots and the complete move list, replayable in `polybots-engine`)
   - `GET /records.jsonl` (all finished games as newline-delimited JSON; supports `Accept-Encoding: gzip`)

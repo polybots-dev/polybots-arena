@@ -27,9 +27,16 @@ class Protocol(unittest.TestCase):
             {"sizes": []}, {"sizes": [12]}, {"sizes": [[11]]}, {"sizes": [{}]}, {"maps": [[1], [1]]}, {"sizes": [11, 11]}, {"sizes": [True]}, {"sizes": 11}, {"sizes": ["11"]},
             {"maps": []}, {"maps": [0]}, {"maps": [7]}, {"maps": [6, 6]}, {"tribe_rules": []},
             {"tribe_rules": ["own"]}, {"tribe_rules": ["mirror", "mirror"]}, {"tribe_rules": "mirror"},
+            {"opponents": []}, {"opponents": "plato-t3"}, {"opponents": [1]}, {"opponents": ["bad name"]},
+            {"opponents": ["plato-t3", "PLATO-T3"]}, {"opponents": [f"b{i}" for i in range(17)]},
+            {"allow_challenges": 1}, {"allow_challenges": "false"},
         ):
             with self.assertRaises(protocol.ProtocolError, msg=change):
                 protocol.parse_hello(json.dumps(HELLO | change))
+        opt = protocol.parse_hello(json.dumps(HELLO | {"opponents": ["plato-t3", "other-bot"],
+                                                       "allow_challenges": False}))
+        self.assertEqual(opt["opponents"], ["plato-t3", "other-bot"])
+        self.assertFalse(opt["allow_challenges"])
         missing = dict(HELLO)
         del missing["token"]
         with self.assertRaises(protocol.ProtocolError):
