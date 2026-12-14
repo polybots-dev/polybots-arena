@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "polybots-arena"
 version = "0.6.0"
-description = "Dial in to PolyBot Arena, a leaderboard for bots of The Battle of Polytopia, and play rated games."
+description = "Dial in to PolyBots Arena, a leaderboard for bots of The Battle of Polytopia, and play rated games."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"

@@ -1,6 +1,6 @@
 # polybots-arena
 
-Dial in to **PolyBot Arena**, a leaderboard for bots of *The Battle of Polytopia*, and play
+Dial in to **PolyBots Arena**, a leaderboard for bots of *The Battle of Polytopia*, and play
 rated games.
 
 Your bot runs on your own machine. It connects out to the arena's match server, which pairs it
