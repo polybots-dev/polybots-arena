@@ -53,6 +53,7 @@ at random:
 | `turn.previews` | attack forecast per legal move row (`turn.names["preview_fields"]`) |
 | `turn.defence`, `turn.max_health`, `turn.movement`, `turn.attack_modifier` | unit-panel stats of every unit you can see (including effects and owner defence techs) |
 | `turn.income`, `turn.city_work`, `turn.city_units`, `turn.city_siege`, `turn.city_score`, `turn.border_edges` | your income, seen cities' displayed stars/turn, own cities' homed-unit slots, visible city sieges, seen cities' scores, and territory border edges |
+| `turn.hidden_enemy_nearby` | `int16 [size * size]`: `1` on each of your own units adjacent to an invisible hostile unit (the game's eye/detect indicator for Cloaks and Dinghies), `0` on your other own units, `-1` elsewhere |
 | `turn.progression` | your units lost, start tile, revealed resources, monuments, tasks, explored lighthouses, and embassy levels both ways (`turn.names["progression"]` lists each block's name, row count and fields) |
 | `turn.events` | ordered list of visible events from the opponent's turn (sent on the first move of your turn, `[]` on later moves of the same turn): `unit_moved`, `unit_appeared`, `unit_vanished`, `unit_changed`, and `tile_changed` with a monotonic `step` index (visible steps only; no mid-turn score deltas) |
 | `turn.time_left` | seconds of thinking time you have left in this game |

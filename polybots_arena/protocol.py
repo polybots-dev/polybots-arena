@@ -19,6 +19,7 @@ OUTPUTS = (
     "previews", "defence", "income", "max_health",
     "movement", "attack_modifier", "city_work", "city_units",
     "city_siege", "city_score", "border_edges", "progression",
+    "hidden_enemy_nearby",
 )
 # the tribes a game may have, by id, named as in the game's rule data
 TRIBES = {2: "aimo", 3: "aquarion", 4: "bardur", 5: "elyrion", 6: "hoodrick", 7: "imperius", 8: "kickoo",

@@ -40,7 +40,7 @@ from . import protocol
 ARRAYS = (
     "tiles", "scalars", "players", "tech", "moves", "previews", "defence", "max_health",
     "movement", "attack_modifier", "city_work", "city_units", "city_siege", "city_score",
-    "border_edges", "progression",
+    "border_edges", "progression", "hidden_enemy_nearby",
 )
 
 
